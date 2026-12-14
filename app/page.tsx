@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef } from 'react'
+import { useState, useRef, useCallback } from 'react'
 import Image from 'next/image'
 import {
   AlertCircle,
@@ -17,182 +17,46 @@ import {
   Workflow,
   X,
 } from 'lucide-react'
+import { PortfolioChatbot } from '@/components/PortfolioChatbot'
+import {
+  type ChatbotNavigationAction,
+  type NavTarget,
+  type ProjectHighlight,
+} from '@/lib/chatbot-navigation'
+import {
+  PROJECT_NAVS,
+  PROJECTS,
+  SERVICES,
+  SKILL_NAVS,
+  SKILLS_DATA,
+  type ProjectCategoryId,
+  type SkillCategoryId,
+} from '@/lib/portfolio-data'
 
-const services = [
-  { number: '01', title: 'Full-Stack\nApplications', icon: Code2, text: 'Business-ready products with thoughtful interfaces, dependable APIs, and data foundations built to last.', tags: ['Django', 'FastAPI', 'PostgreSQL'] },
-  { number: '02', title: 'AI-Integrated\nApplications', icon: Sparkles, text: 'Useful AI experiences that connect models to real workflows, human context, and measurable business value.', tags: ['LLM APIs', 'Conversational AI', 'Python'] },
-  { number: '03', title: 'Automations', icon: Workflow, text: 'The repetitive work between your tools, orchestrated into reliable systems your team can trust.', tags: ['n8n', 'APIs', 'Google Workspace'] },
-  { number: '04', title: 'Business\nApplications', icon: Network, text: 'Purpose-built systems for operations, scheduling, customer communication, and growth.', tags: ['FastAPI', 'Supabase', 'Telegram'] },
-  { number: '05', title: 'Zoho\nDevelopment', icon: Database, text: 'Connected Zoho ecosystems that bring customer, finance, and operations data into focus.', tags: ['Zoho CRM', 'Zoho Books', 'Integrations'] },
-]
+const SERVICE_ICONS = {
+  Code2,
+  Sparkles,
+  Workflow,
+  Network,
+  Database,
+} as const
 
-const projectNavs = [
-  { id: 'all', label: 'All Projects' },
-  { id: 'academic', label: 'Academic Projects' },
-  { id: 'automation', label: 'Automation Projects' },
-  { id: 'zoho', label: 'Zoho Projects' },
-  { id: 'business', label: 'Business Applications' },
-]
-
-const projects = [
-  {
-    title: 'Restaurant Management System',
-    type: 'academic',
-    category: 'Academic Project',
-    description: 'A complete food ordering platform with role-based auth (Customers, Vendors, Admins), cart checkout, and PostgreSQL backend.',
-    tags: ['Django', 'Python', 'PostgreSQL', 'Cloudinary'],
-    accent: 'cream',
-    link: 'https://github.com/Habibnidal/Restaurant_management_system_using_Django',
-    linkText: 'View on GitHub',
-    isExternal: true,
-  },
-  {
-    title: 'Veloria – Emotional AI Assistant',
-    type: 'academic',
-    category: 'Academic Project',
-    description: 'Multilingual wellness & emotion-aware assistant generating empathetic responses in English and Malayalam with real-time voice output.',
-    tags: ['Python', 'FastAPI', 'LLM APIs', 'gTTS'],
-    accent: 'teal',
-    link: 'https://github.com/Habibnidal/life_backend',
-    linkText: 'View on GitHub',
-    isExternal: true,
-  },
-  {
-    title: 'n8n Workflow Automations',
-    type: 'automation',
-    category: 'Automation Project',
-    description: 'Resilient event-driven automation pipelines connecting APIs, webhooks, Google Workspace, and notification channels with error handling.',
-    tags: ['n8n', 'APIs', 'Webhooks', 'Workflow Design'],
-    accent: 'gold',
-    link: '#contact',
-    linkText: 'Discuss System',
-    isExternal: false,
-  },
-  {
-    title: 'Bill Automation Project',
-    type: 'automation',
-    category: 'Automation Project',
-    description: 'End-to-end invoice automation system with n8n, SHA-256 duplicate checking, AI extraction, and direct draft bill creation in Zoho Books.',
-    tags: ['n8n', 'Zoho Books API', 'OpenRouter AI', 'SHA-256'],
-    accent: 'teal',
-    link: '#contact',
-    linkText: 'View Case Study',
-    isExternal: false,
-  },
-  {
-    title: 'GST Reconciliation Project',
-    type: 'automation',
-    category: 'Automation Project',
-    description: 'Automated tax ledger reconciliation engine that cross-verifies government GST portal data with purchase registers and highlights discrepancies.',
-    tags: ['Python', 'n8n', 'Tax Data Matching', 'Excel / CSV'],
-    accent: 'cream',
-    link: '#contact',
-    linkText: 'View Architecture',
-    isExternal: false,
-  },
-  {
-    title: 'Zoho Bigin Logistics CRM & Pipeline',
-    type: 'zoho',
-    category: 'Zoho Project',
-    description: 'Complete CRM migration from Google Sheets to Zoho Bigin for a freight and logistics company. Configured a 6-stage sales pipeline, custom rate-card tracking, Facebook Lead Ads & webform sync, and automated follow-up tasks.',
-    tags: ['Zoho Bigin', 'Sales Pipeline', 'Facebook Lead Ads', 'Workflows'],
-    accent: 'gold',
-    link: '#contact',
-    linkText: 'View Case Study',
-    isExternal: false,
-  },
-  {
-    title: 'Zoho Bigin Industrial Equipment CRM',
-    type: 'zoho',
-    category: 'Zoho Project',
-    description: 'End-to-end sales CRM in Zoho Bigin Premier for an industrial energy equipment manufacturer. Structured an 8-stage engineered sales pipeline from inbound Email-In to PO, with custom multi-line turbine specs, power output formulas, and stage-transition guards.',
-    tags: ['Zoho Bigin Premier', 'Engineered Pipeline', 'Product Line Specs', 'Email-In Sync'],
-    accent: 'cream',
-    link: '#contact',
-    linkText: 'View Implementation',
-    isExternal: false,
-  },
-  {
-    title: 'Zoho CRM Enterprise Freight & Books Platform',
-    type: 'zoho',
-    category: 'Zoho Project',
-    description: 'Enterprise-scale Zoho CRM architecture and Bigin migration for a multi-branch freight forwarding and courier firm. Implemented role-gated Blueprints (Sales, Operations, Accounting), automated bidirectional Zoho Books financial sync via custom Deluge functions, and strict GSTIN/E.164 normalization.',
-    tags: ['Zoho CRM Enterprise', 'Deluge Functions', 'Zoho Books Sync', 'Blueprint Process'],
-    accent: 'teal',
-    link: '#contact',
-    linkText: 'View Architecture',
-    isExternal: false,
-  },
-  {
-    title: 'AI Receptionist',
-    type: 'business',
-    category: 'Business Application',
-    description: 'Voice-enabled AI receptionist and automated appointment scheduler for medical clinics, handling 24/7 calendar reservations and patient inquiries.',
-    tags: ['Retell AI', 'FastAPI', 'Supabase', 'Python'],
-    accent: 'gold',
-    link: '#contact',
-    linkText: 'View Case Study',
-    isExternal: false,
-  },
-]
-
-const skillNavs = [
-  { id: 'all', label: 'All Tools' },
-  { id: 'automation', label: 'Automation Tools' },
-  { id: 'development', label: 'Development Tools' },
-  { id: 'devops', label: 'DevOps Tools' },
-  { id: 'zoho', label: 'Zoho Ecosystem' },
-  { id: 'ai-data', label: 'AI & Data Tools' },
-]
-
-const skillsData = [
-  // Automation Tools
-  { name: 'n8n', category: 'automation', role: 'Workflow Orchestration' },
-  { name: 'Webhooks', category: 'automation', role: 'Real-Time Triggers' },
-  { name: 'API Integrations', category: 'automation', role: 'Cross-System Bridges' },
-  { name: 'Process Automation', category: 'automation', role: 'End-to-End Workflows' },
-  { name: 'Google Workspace', category: 'automation', role: 'Sheets, Drive, Gmail' },
-
-  // Development Tools
-  { name: 'Python', category: 'development', role: 'Core Backend Language' },
-  { name: 'FastAPI', category: 'development', role: 'High-Performance APIs' },
-  { name: 'Django', category: 'development', role: 'Full-Stack Apps & ORM' },
-  { name: 'JavaScript', category: 'development', role: 'Modern Web & UI' },
-  { name: 'TypeScript', category: 'development', role: 'Type-Safe Architecture' },
-  { name: 'PostgreSQL', category: 'development', role: 'Relational Database' },
-  { name: 'REST APIs', category: 'development', role: 'API Design & Contracts' },
-  { name: 'SQL', category: 'development', role: 'Queries & Data Schemas' },
-
-  // DevOps Tools
-  { name: 'Docker', category: 'devops', role: 'Containerization & Envs' },
-  { name: 'GitHub Actions', category: 'devops', role: 'CI / CD Pipelines' },
-  { name: 'Vercel', category: 'devops', role: 'Frontend & Edge Hosting' },
-  { name: 'Render', category: 'devops', role: 'Cloud Service Deployment' },
-  { name: 'Cloudflare', category: 'devops', role: 'DNS, SSL & Edge' },
-  { name: 'Git & GitHub', category: 'devops', role: 'Version Control' },
-
-  // Zoho Ecosystem
-  { name: 'Zoho CRM', category: 'zoho', role: 'Enterprise Data Architecture' },
-  { name: 'Zoho Bigin', category: 'zoho', role: 'Sales Pipeline Velocity' },
-  { name: 'Zoho Books', category: 'zoho', role: 'Financial & Invoice APIs' },
-  { name: 'Deluge', category: 'zoho', role: 'Zoho Automation Scripts' },
-
-  // AI & Data Tools
-  { name: 'AI / LLMs', category: 'ai-data', role: 'Model Orchestration' },
-  { name: 'Power BI', category: 'ai-data', role: 'Interactive Dashboards' },
-  { name: 'Pandas & NumPy', category: 'ai-data', role: 'Data Analysis & ETL' },
-  { name: 'Prompt Engineering', category: 'ai-data', role: 'Context Optimization' },
-  { name: 'gTTS / Speech AI', category: 'ai-data', role: 'Voice & Conversational AI' },
-]
-
-const skills = ['Python', 'FastAPI', 'Django', 'JavaScript', 'TypeScript', 'PostgreSQL', 'n8n', 'AI / LLMs', 'REST APIs', 'Webhooks', 'Zoho CRM', 'Docker', 'Cloudflare', 'GitHub Actions', 'Vercel']
+const services = SERVICES.map((service) => ({
+  ...service,
+  icon: SERVICE_ICONS[service.iconName],
+}))
+const projectNavs = PROJECT_NAVS
+const projects = PROJECTS
+const skillNavs = SKILL_NAVS
+const skillsData = SKILLS_DATA
 
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [activeService, setActiveService] = useState(0)
   const [motionOn, setMotionOn] = useState(true)
-  const [projectCategory, setProjectCategory] = useState('all')
-  const [skillCategory, setSkillCategory] = useState('all')
+  const [projectCategory, setProjectCategory] = useState<ProjectCategoryId>('all')
+  const [projectHighlight, setProjectHighlight] = useState<ProjectHighlight | null>(null)
+  const [skillCategory, setSkillCategory] = useState<SkillCategoryId>('all')
 
   // Contact form state
   const [formData, setFormData] = useState({
@@ -264,12 +128,80 @@ export default function Home() {
 
   const projectSliderRef = useRef<HTMLDivElement>(null)
 
-  const handleSelectProjectCategory = (id: string) => {
+  const handleSelectProjectCategory = (id: ProjectCategoryId) => {
     setProjectCategory(id)
+    setProjectHighlight(null)
     if (projectSliderRef.current) {
       projectSliderRef.current.scrollTo({ left: 0, behavior: 'smooth' })
     }
   }
+
+  const handleChatbotNavigate = useCallback(
+    (nav: ChatbotNavigationAction) => {
+      setMenuOpen(false)
+
+      if (nav.target === 'projects') {
+        const nextCategory = nav.projectCategory ?? 'all'
+        const nextHighlight = nav.highlight ?? null
+        setProjectCategory(nextCategory)
+        setProjectHighlight(nextHighlight)
+
+        setTimeout(() => {
+          if (!projectSliderRef.current) return
+          if (nextHighlight === 'ai') {
+            const highlightedCard = projectSliderRef.current.querySelector(
+              '[data-ai-project="true"]',
+            ) as HTMLElement | null
+            if (highlightedCard) {
+              projectSliderRef.current.scrollTo({
+                left: Math.max(0, highlightedCard.offsetLeft - 8),
+                behavior: motionOn ? 'smooth' : 'auto',
+              })
+              return
+            }
+          }
+          projectSliderRef.current.scrollTo({
+            left: 0,
+            behavior: motionOn ? 'smooth' : 'auto',
+          })
+        }, 450)
+      }
+
+      if (nav.target === 'skills' && nav.skillCategory) {
+        setSkillCategory(nav.skillCategory)
+      }
+
+      if (nav.target === 'services' && typeof nav.serviceIndex === 'number') {
+        setActiveService(nav.serviceIndex)
+      }
+
+      const sectionIdMap: Record<NavTarget, string> = {
+        home: 'top',
+        about: 'about',
+        services: 'services',
+        projects: 'projects',
+        experience: 'experience',
+        skills: 'skills',
+        contact: 'contact',
+      }
+
+      const targetElement = document.getElementById(sectionIdMap[nav.target])
+      if (typeof window !== 'undefined') {
+        window.history.replaceState(null, '', nav.route)
+        if (targetElement) {
+          requestAnimationFrame(() => {
+            const targetTop =
+              targetElement.getBoundingClientRect().top + window.scrollY
+            window.scrollTo({
+              top: targetTop,
+              behavior: motionOn ? 'smooth' : 'auto',
+            })
+          })
+        }
+      }
+    },
+    [motionOn],
+  )
 
   const filteredProjects = projectCategory === 'all'
     ? projects
@@ -413,32 +345,41 @@ export default function Home() {
             role="region"
             aria-label="Horizontal projects list"
           >
-            {filteredProjects.map((project, index) => (
-              <article className={`project-card ${project.accent}`} key={project.title}>
-                <div className="project-card-header">
-                  <span className="project-badge">{project.category}</span>
-                  <span className="project-number">0{index + 1}</span>
-                </div>
-                <div className="project-info">
-                  <h3>{project.title}</h3>
-                  <p className="project-desc">{project.description}</p>
-                  <div className="project-tags">
-                    {project.tags.map((tag) => <b key={tag}>{tag}</b>)}
+            {filteredProjects.map((project, index) => {
+              const isHighlighted = projectHighlight === 'ai' && Boolean(project.isAI)
+              return (
+                <article
+                  className={`project-card ${project.accent}${isHighlighted ? ' is-highlighted' : ''}`}
+                  key={project.title}
+                  data-ai-project={project.isAI ? 'true' : undefined}
+                >
+                  <div className="project-card-header">
+                    <span className="project-badge">
+                      {isHighlighted ? `${project.category} · AI` : project.category}
+                    </span>
+                    <span className="project-number">0{index + 1}</span>
                   </div>
-                  <div className="project-footer">
-                    <a
-                      href={project.link}
-                      target={project.isExternal ? '_blank' : undefined}
-                      rel={project.isExternal ? 'noreferrer' : undefined}
-                      aria-label={`View ${project.title}`}
-                    >
-                      <span>{project.linkText}</span>
-                      <ArrowUpRight size={15} />
-                    </a>
+                  <div className="project-info">
+                    <h3>{project.title}</h3>
+                    <p className="project-desc">{project.description}</p>
+                    <div className="project-tags">
+                      {project.tags.map((tag) => <b key={tag}>{tag}</b>)}
+                    </div>
+                    <div className="project-footer">
+                      <a
+                        href={project.link}
+                        target={project.isExternal ? '_blank' : undefined}
+                        rel={project.isExternal ? 'noreferrer' : undefined}
+                        aria-label={`View ${project.title}`}
+                      >
+                        <span>{project.linkText}</span>
+                        <ArrowUpRight size={15} />
+                      </a>
+                    </div>
                   </div>
-                </div>
-              </article>
-            ))}
+                </article>
+              )
+            })}
           </div>
         </div>
 
@@ -446,6 +387,15 @@ export default function Home() {
         <div className="slider-hint">
           <span className="slider-hint-text">
             Showing {filteredProjects.length} {filteredProjects.length === 1 ? 'project' : 'projects'}
+            {projectHighlight === 'ai' && (
+              <button
+                type="button"
+                className="highlight-reset-btn"
+                onClick={() => setProjectHighlight(null)}
+              >
+                AI Highlighted · Clear
+              </button>
+            )}
           </span>
           <span className="slider-hint-drag">← Swipe or scroll horizontally to explore →</span>
         </div>
@@ -513,6 +463,7 @@ export default function Home() {
         </div>
         <div className="footer-meta"><span>© 2026 Habib Nidal</span><span>Built with clarity &amp; intent</span><button onClick={() => setMotionOn(!motionOn)}>Motion: {motionOn ? 'On' : 'Reduced'}</button></div>
       </footer>
+      <PortfolioChatbot onNavigate={handleChatbotNavigate} />
     </main>
   )
 }
