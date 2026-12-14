@@ -18,6 +18,7 @@ import {
   X,
 } from 'lucide-react'
 import { PortfolioChatbot } from '@/components/PortfolioChatbot'
+import { ServiceSelect } from '@/components/ServiceSelect'
 import {
   type ChatbotNavigationAction,
   type NavTarget,
@@ -49,6 +50,13 @@ const projectNavs = PROJECT_NAVS
 const projects = PROJECTS
 const skillNavs = SKILL_NAVS
 const skillsData = SKILLS_DATA
+const INQUIRY_SERVICE_OPTIONS = [
+  'AI Application',
+  'Automation',
+  'Full-Stack Application',
+  'Business Application',
+  'Zoho Development',
+] as const
 
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -446,7 +454,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="contact-section" id="contact"><div className="contact-copy reveal"><p className="section-label">07 / Contact</p><h2>Have an idea?<br /><em>Let&apos;s build it.</em></h2><p>Tell me what you&apos;re trying to build, automate, or improve. I&apos;ll help turn the idea into a practical digital solution.</p><div className="contact-links"><a href="mailto:habibnidal2003@gmail.com"><Mail size={16} />habibnidal2003@gmail.com</a><a href="https://www.linkedin.com/in/habibnidal" target="_blank" rel="noreferrer"><span aria-hidden="true">↗</span>LinkedIn</a><a href="https://github.com/habibnidal" target="_blank" rel="noreferrer"><span aria-hidden="true">↗</span>GitHub</a><a href="https://wa.me/917306020083" target="_blank" rel="noreferrer"><span aria-hidden="true">↗</span>WhatsApp</a></div></div><form className="contact-form reveal delay-1" onSubmit={handleContactSubmit}><label>Name<input required placeholder="Your name" value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} disabled={isSubmitting} /></label><label>Email<input required type="email" placeholder="you@company.com" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} disabled={isSubmitting} /></label><label>What do you need?<select required value={formData.service} onChange={(e) => setFormData({ ...formData, service: e.target.value })} disabled={isSubmitting}><option value="" disabled>Select a service</option><option value="AI Application">AI Application</option><option value="Automation">Automation</option><option value="Full-Stack Application">Full-Stack Application</option><option value="Business Application">Business Application</option><option value="Zoho Development">Zoho Development</option></select></label><label>Brief description<textarea rows={4} placeholder="Tell me a little about the problem..." value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} disabled={isSubmitting} /></label>{submitStatus === 'success' && (<div className="form-status-msg success"><CheckCircle2 size={18} className="status-icon" /><span>{statusMessage}</span></div>)}{submitStatus === 'error' && (<div className="form-status-msg error"><AlertCircle size={18} className="status-icon" /><span>{statusMessage}</span></div>)}<button className="button button-gold" type="submit" disabled={isSubmitting} style={{ opacity: isSubmitting ? 0.75 : 1, cursor: isSubmitting ? 'not-allowed' : 'pointer' }}>{isSubmitting ? (<>Sending... <Loader2 size={16} className="animate-spin" /></>) : (<>Submit Inquiry <ArrowUpRight size={17} /></>)}</button></form></section>
+      <section className="contact-section" id="contact"><div className="contact-copy reveal"><p className="section-label">07 / Contact</p><h2>Have an idea?<br /><em>Let&apos;s build it.</em></h2><p>Tell me what you&apos;re trying to build, automate, or improve. I&apos;ll help turn the idea into a practical digital solution.</p><div className="contact-links"><a href="mailto:habibnidal2003@gmail.com"><Mail size={16} />habibnidal2003@gmail.com</a><a href="https://www.linkedin.com/in/habibnidal" target="_blank" rel="noreferrer"><span aria-hidden="true">↗</span>LinkedIn</a><a href="https://github.com/habibnidal" target="_blank" rel="noreferrer"><span aria-hidden="true">↗</span>GitHub</a><a href="https://wa.me/917306020083" target="_blank" rel="noreferrer"><span aria-hidden="true">↗</span>WhatsApp</a></div></div><form className="contact-form reveal delay-1" onSubmit={handleContactSubmit}><label>Name<input required placeholder="Your name" value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} disabled={isSubmitting} /></label><label>Email<input required type="email" placeholder="you@company.com" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} disabled={isSubmitting} /></label><div className="contact-field"><span id="contact-service-label" className="contact-field-label">What do you need?</span><ServiceSelect ariaLabelledBy="contact-service-label" value={formData.service} onChange={(service) => setFormData({ ...formData, service })} options={INQUIRY_SERVICE_OPTIONS} disabled={isSubmitting} /></div><label>Brief description<textarea rows={4} placeholder="Tell me a little about the problem..." value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} disabled={isSubmitting} /></label>{submitStatus === 'success' && (<div className="form-status-msg success"><CheckCircle2 size={18} className="status-icon" /><span>{statusMessage}</span></div>)}{submitStatus === 'error' && (<div className="form-status-msg error"><AlertCircle size={18} className="status-icon" /><span>{statusMessage}</span></div>)}<button className="button button-gold" type="submit" disabled={isSubmitting} style={{ opacity: isSubmitting ? 0.75 : 1, cursor: isSubmitting ? 'not-allowed' : 'pointer' }}>{isSubmitting ? (<>Sending... <Loader2 size={16} className="animate-spin" /></>) : (<>Submit Inquiry <ArrowUpRight size={17} /></>)}</button></form></section>
 
       <footer>
         <div className="footer-brand">
