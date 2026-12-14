@@ -323,7 +323,7 @@ export default function Home() {
               fill
               priority
               className="portrait-image"
-              sizes="(max-width: 800px) 72vw, 345px"
+              sizes="(max-width: 800px) 76vw, 380px"
             />
             <div className="portrait-overlay" />
             <div className="portrait-label">HN <span>01 / 06</span></div>
